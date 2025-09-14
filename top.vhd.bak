@@ -1,0 +1,35 @@
+entity top is
+	port(clk, rst, start : in bit;
+		  mosi, cs, sck, eoc : out bit;
+		  data : in bit_vector(7 downto 0);
+		  channel : in bit);
+end top;
+
+architecture hierarchical of top is
+	component spi_dac is
+		port(clk, rst, start : in bit;
+			  mosi, cs, sck, eoc : out bit;
+			  data : in bit_vector(7 downto 0);
+			  channel : in bit);
+	end component;
+	
+	component counter8bd is
+		port(clk, rst: in bit;
+			  q	: out bit_vector(7 downto 0));
+	end component;
+	
+	signal cs_sig : bit;
+	signal q_counter	: bit_vector(7 downto 0);
+	
+begin
+	
+	u0: spi_dac port map
+			(clk, rst, start, mosi, cs_sig, sck, eoc, q_counter, channel);
+			
+	u1: counter8bd port map
+			(cs_sig, rst, q_counter);
+			
+	cs <= cs_sig;
+	
+end hierarchical;
+
